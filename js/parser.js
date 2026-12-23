@@ -1,0 +1,30 @@
+'use strict';
+// 위키 문법, 각주, 이미지 및 프로필 렌더링
+function parseBodyImage(raw){let m=String(raw).match(/^\[\[파일:([^\]|]+)((?:\|[^\]]*)?)\]\]$/);if(!m)return null;let o={file:m[1],width:400,align:'가운데',caption:''};for(const part of m[2].split('|').slice(1)){let i=part.indexOf('=');if(i<0)continue;let k=part.slice(0,i),v=part.slice(i+1);if(k==='너비')o.width=Math.min(1600,Math.max(16,parseInt(v,10)||400));if(k==='정렬'&&['왼쪽','가운데','오른쪽','인라인'].includes(v))o.align=v;if(k==='설명')o.caption=v}return o}
+function makeBodyImageToken(o){return '[[파일:'+o.file+'|너비='+o.width+'|정렬='+o.align+(o.caption?'|설명='+o.caption:'')+']]'}
+function bodyImageSrc(o){let src=bodyImages[o.file];return validImage(src)?src:''}
+function imageMarkup(o,inlineMode=false){let src=bodyImageSrc(o);if(!src)return '<span class="wiki-image-missing">이미지 없음: '+esc(o.file)+'</span>';let alt=o.caption||o.file,tag='<img src="'+esc(src)+'" alt="'+esc(alt)+'" style="width:'+o.width+'px" data-enlarge="'+esc(o.file)+'" '+(inlineMode?'class="wiki-inline-image"':'')+' loading="lazy">';if(inlineMode)return tag;return '<figure class="wiki-img-figure" style="width:'+o.width+'px;flex:0 1 '+o.width+'px">'+tag+(o.caption?'<figcaption>'+esc(o.caption)+'</figcaption>':'')+'</figure>'}
+function imageOnlyLine(line){let tokens=line.match(/\[\[파일:[^\]]+\]\]/g);if(!tokens||line.replace(/\[\[파일:[^\]]+\]\]/g,'').trim())return null;let imgs=tokens.map(parseBodyImage);return imgs.every(x=>x&&x.align!=='인라인')?imgs:null}
+function imageGroupMarkup(imgs){return '<div class="wiki-image-group" data-align="'+esc(imgs[0].align)+'">'+imgs.map(o=>imageMarkup(o)).join('')+'</div>'}
+function noteMarkup(n,v){let first=!noteRefs.has(n);noteRefs.add(n);return '<sup class="note"><a href="#fn-'+n+'" data-anchor="fn-'+n+'"'+(first?' id="ref-'+n+'"':'')+'>['+n+']</a><span class="note-pop">'+esc(v)+'</span></sup>'}
+function inline(s,withNotes=true){
+ let tokens=[];let stash=x=>{tokens.push(x);return '\u0001'+(tokens.length-1)+'\u0002'};
+ s=String(s).replace(/\[\[파일:[^\]]+\]\]/g,raw=>{let o=parseBodyImage(raw);return o?stash(imageMarkup(o,true)):raw});
+ s=s.replace(/\[\^(\d+)\]/g,(_,number)=>{let n=Number(number),v=notes[n-1];return withNotes&&v!==undefined?stash(noteMarkup(n,v)):'['+n+']'});
+ s=s.replace(/\[\*\s+([^\]]+)\]/g,(_,v)=>{if(!withNotes)return '';let n=notes.push(v);return stash(noteMarkup(n,v))});
+ s=s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,t,l)=>stash('<a href="'+href(t.trim())+'">'+esc(l||t)+'</a>'));
+ s=esc(s).replace(/(?:&#39;){5}(.+?)(?:&#39;){5}/g,'<strong><em>$1</em></strong>').replace(/(?:&#39;){3}(.+?)(?:&#39;){3}/g,'<strong>$1</strong>').replace(/(?:&#39;){2}(.+?)(?:&#39;){2}/g,'<em>$1</em>');
+ return s.replace(/\u0001(\d+)\u0002/g,(_,n)=>tokens[Number(n)]||'');
+}
+function plainHeading(s){return String(s).replace(/\[\^(\d+)\]/g,'').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,t,l)=>l||t)}
+function parse(body){
+ let sections=[],current=null,n=0,sub=0;notes=[];noteRefs=new Set();let lines=body.split(/\r?\n/);for(const line of lines){let f=line.match(/^\[\^(\d+)\]:\s*(.*)$/);if(f&&Number(f[1])>=1&&Number(f[1])<=1000)notes[Number(f[1])-1]=f[2]}
+ for(const line of lines){if(/^\[\^\d+\]:/.test(line))continue;let h=line.match(/^(={2,3})\s*(.*?)\s*\1$/);if(h){if(h[1].length===2){n++;sub=0}else{if(!n)n=1;sub++} current={title:h[2],num:sub?n+'.'+sub:n+'.',depth:h[1].length===3?3:2,id:'sec-'+n+'-'+sub,lines:[]};sections.push(current)}else{if(!current){current={title:'',num:'',depth:0,id:'intro',lines:[]};sections.push(current)}current.lines.push(line)}}
+ return sections;
+}
+function blocks(lines){let out='',mode='';function stop(){if(mode==='list')out+='</ul>';if(mode==='quote')out+='</blockquote>';if(mode==='warn')out+='</div>';mode=''}for(let line of lines){let images=imageOnlyLine(line);if(images){stop();out+=imageGroupMarkup(images);continue}let type=line.startsWith('* ')?'list':line.startsWith('> ')?'quote':line.startsWith('! ')?'warn':'';if(type!==mode){stop();mode=type;if(type==='list')out+='<ul>';if(type==='quote')out+='<blockquote class="wiki-quote">';if(type==='warn')out+='<div class="wiki-warning">'}if(type==='list')out+='<li>'+inline(line.slice(2))+'</li>';else if(type)out+='<p>'+inline(line.slice(2))+'</p>';else if(line.trim())out+='<p>'+inline(line)+'</p>'}stop();return out}
+function sectionMarkup(sections,editing=false){return sections.map(s=>{let content=blocks(s.lines);if(!s.depth)return '<div class="intro">'+content+'</div>';return '<section id="'+s.id+'"><h'+s.depth+' class="section-title'+(s.depth===3?' sub-title':'')+'"><button data-toggle="'+s.id+'" aria-expanded="true" aria-label="문단 접기">▾</button><a href="#'+s.id+'" data-anchor="'+s.id+'">'+s.num+'</a> '+esc(s.title)+(editing?'<a class="section-edit" href="#edit/'+enc(editing)+'">[편집]</a>':'')+'</h'+s.depth+'><div class="section-content" id="'+s.id+'-content">'+content+'</div></section>'}).join('')}
+function foot(){return notes.length?'<div class="footnotes">'+notes.map((n,i)=>'<div id="fn-'+(i+1)+'"><a href="#ref-'+(i+1)+'" data-anchor="ref-'+(i+1)+'">['+(i+1)+']</a> '+esc(n)+'</div>').join('')+'</div>':''}
+function head(title,crumb='문서',actions=''){return '<div class="crumb"><a href="#home">린네위키</a> / '+esc(crumb)+'</div><div class="title-row"><h1>'+esc(title)+'</h1>'+ (actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
+function validImage(src){return (typeof isWikiBlobUrl === "function" && isWikiBlobUrl(src)) || Object.values(staticBodyImages).includes(src) || /^data:image\/(?:png|jpeg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/.test(src||'')}
+function profileMarkup(d){let rows=d.profile||[], hasImage=validImage(d.image);if(!rows.length&&!hasImage)return '';return '<table class="profile"><tr><td colspan="2" class="profile-head">'+esc(d.title)+'</td></tr><tr><td colspan="2" class="portrait'+(hasImage?' has-image':'')+'">'+(hasImage?'<img src="'+esc(d.image)+'" alt="'+esc(d.title)+' 프로필 이미지">':'<div class="portrait-icon">'+esc((d.title||'?')[0])+'</div><small>프로필 이미지 영역</small>')+'</td></tr>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+inline(v,true)+'</td></tr>').join('')+'</table>'}
