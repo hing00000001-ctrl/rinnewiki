@@ -68,22 +68,25 @@ function commentDate(value){
 }
 function commentButton(section){
  const el=document.createElement('button');el.type='button';el.className='comment-bubble';el.dataset.commentOpen=section.id;
- el.setAttribute('aria-expanded','false');el.setAttribute('aria-label','댓글 열기');
+ el.setAttribute('aria-expanded','false');el.setAttribute('aria-haspopup','dialog');el.setAttribute('aria-label','댓글 열기');
  el.innerHTML='<span class="comment-icon" aria-hidden="true"></span><span data-comment-count>0</span>';return el;
 }
 function commentAttach(view,section,host,heading){
  const button=commentButton(section);heading.append(button);
- const panel=document.createElement('div');panel.className='comment-panel';panel.hidden=true;panel.dataset.commentPanel=section.id;
+ const panel=document.createElement('dialog');panel.className='comment-panel';panel.dataset.commentPanel=section.id;
+ const titleId='comment-dialog-title-'+section.id;
+ panel.setAttribute('aria-labelledby',titleId);
+ panel.innerHTML='<div class="comment-dialog-header"><h3 id="'+esc(titleId)+'">'+esc(plainHeading(section.title||'문단'))+' · 댓글</h3><button type="button" class="comment-dialog-close" aria-label="댓글 창 닫기" data-comment-close autofocus>×</button></div><div class="comment-dialog-body"></div>';
  host.append(panel);
- view.sections.set(section.id,{...section,button,panel,open:false,quote:'',count:0,offset:0});
+ const state={...section,button,panel,body:panel.querySelector('.comment-dialog-body'),open:false,quote:'',count:0,offset:0};
+ panel.addEventListener('close',()=>{if(!panel.open){state.open=false;button.setAttribute('aria-expanded','false')}});
+ view.sections.set(section.id,state);
 }
 function initWikiComments(doc){
  commentCloseQuote();clearTimeout(quoteTimer);commentView=null;
  if(!doc||!doc.id)return;
- const view={doc,session:authRevision,root:$('main'),sections:new Map(),enabled:commentLocal('rinnewiki-comments-visible')==='1',nickname:null};
+ const view={doc,session:authRevision,root:$('main'),sections:new Map(),nickname:null};
  commentView=view;
- const tools=document.createElement('div');tools.className='comment-tools';tools.innerHTML='<button type="button" class="btn" data-comment-toggle aria-pressed="false">댓글 표시</button><span class="comment-status" role="status"></span>';
- view.root.querySelector('.title-row').after(tools);view.toggle=tools.querySelector('button');view.status=tools.querySelector('.comment-status');
  for(const s of commentSectionList(doc.body,doc.commentSections)){
   if(!s.depth){
    const host=view.root.querySelector('.intro');if(!host||!host.textContent.trim())continue;
@@ -94,15 +97,7 @@ function initWikiComments(doc){
   const content=host.querySelector('.section-content');if(content)content.dataset.commentSection=s.id;
   commentAttach(view,s,host,host.querySelector('.section-title'));
  }
- commentSetVisible(view,view.enabled,false);
-}
-function commentSetVisible(view,on,persist=true){
- if(!commentAlive(view))return;
- view.enabled=on;if(persist)commentLocal('rinnewiki-comments-visible',on?'1':'0');
- view.toggle.textContent=on?'댓글 숨기기':'댓글 표시';view.toggle.setAttribute('aria-pressed',String(on));
- for(const s of view.sections.values()){s.button.hidden=!on;s.panel.hidden=!on||!s.open}
- if(view.archive)view.archive.hidden=!on;
- if(on)void commentSummary(view);
+ void commentSummary(view);
 }
 async function commentSummary(view){
  try{
@@ -116,10 +111,9 @@ async function commentSummary(view){
    }
    view.sections.get(row.key).count=Number(row.count)||0;
   }
-  for(const s of view.sections.values()){s.button.querySelector('[data-comment-count]').textContent=s.count;s.button.hidden=!view.enabled;s.button.setAttribute('aria-label','댓글 '+s.count+'개 열기');const count=s.panel.querySelector('[data-panel-count]');if(count)count.textContent=s.count;if(s.archived&&s.count===0){s.button.closest('.comment-archive-heading')?.parentElement?.remove();view.sections.delete(s.id)}}
-  if(view.archive)view.archive.hidden=!view.enabled||![...view.sections.values()].some(x=>x.archived);
-  view.status.textContent='';
- }catch(e){if(commentAlive(view))view.status.textContent=e.message}
+  for(const s of view.sections.values()){s.button.querySelector('[data-comment-count]').textContent=s.count;s.button.setAttribute('aria-label','댓글 '+s.count+'개 열기');const count=s.panel.querySelector('[data-panel-count]');if(count)count.textContent=s.count;if(s.archived&&s.count===0){if(s.panel.open)s.panel.close();s.button.closest('.comment-archive-heading')?.parentElement?.remove();view.sections.delete(s.id)}}
+  if(view.archive)view.archive.hidden=![...view.sections.values()].some(x=>x.archived);
+ }catch(e){if(commentAlive(view))show(e.message)}
 }
 async function commentNickname(view){
  if(!authState.user)return '';
@@ -159,14 +153,18 @@ function commentApplyQuote(s,quote){
 }
 async function commentOpen(view,s,quote=null){
  if(!commentAlive(view)||!s)return;
- if(!view.enabled)commentSetVisible(view,true);
- s.open=true;s.panel.hidden=false;s.button.setAttribute('aria-expanded','true');
+ const wasOpen=s.panel.open;
+ for(const other of view.sections.values())if(other!==s&&other.panel.open)other.panel.close();
+ commentCloseQuote();
+ if(!wasOpen)s.panel.showModal();
+ s.open=true;s.button.setAttribute('aria-expanded','true');
  if(quote!==null)s.quote=quote;
  if(!s.panel.querySelector('.comment-form')){
-  s.panel.textContent='댓글 불러오는 중…';
-  try{const nick=await commentNickname(view);if(!commentAlive(view)||!s.open)return;if(!s.panel.querySelector('.comment-form'))s.panel.innerHTML=commentPanelMarkup(s,nick);commentApplyQuote(s,s.quote);void commentLoad(view,s)}catch(e){if(commentAlive(view))s.panel.textContent=e.message;return}
- }
- if(quote!==null){commentApplyQuote(s,quote);s.panel.scrollIntoView({behavior:'smooth',block:'nearest'});s.panel.querySelector('textarea')?.focus({preventScroll:true})}
+  s.body.textContent='댓글 불러오는 중…';
+  try{const nick=await commentNickname(view);if(!commentAlive(view)||!s.panel.open)return;if(!s.panel.querySelector('.comment-form'))s.body.innerHTML=commentPanelMarkup(s,nick);commentApplyQuote(s,s.quote);void commentLoad(view,s)}catch(e){if(commentAlive(view))s.body.textContent=e.message;return}
+ }else if(!wasOpen)void commentLoad(view,s,s.offset);
+ if(quote!==null){commentApplyQuote(s,quote);s.panel.querySelector('textarea')?.focus()}
+
 }
 function commentFindSection(target){
  const panel=target.closest?.('[data-comment-panel]');return panel&&commentView?.sections.get(panel.dataset.commentPanel);
@@ -230,12 +228,12 @@ window.addEventListener('scroll',commentCloseQuote,{passive:true});window.addEve
 document.addEventListener('click',e=>{
  const view=commentView;if(!commentAlive(view))return;
  const btn=e.target.closest?.('button');if(!btn)return;
- if(btn.hasAttribute('data-comment-toggle')){commentSetVisible(view,!view.enabled);return}
  if(btn.hasAttribute('data-comment-open')){
   const s=view.sections.get(btn.dataset.commentOpen);if(!s)return;
-  if(s.open){s.open=false;s.panel.hidden=true;btn.setAttribute('aria-expanded','false')}else void commentOpen(view,s);return
+  void commentOpen(view,s);return
  }
  const s=commentFindSection(btn);if(!s)return;
+ if(btn.hasAttribute('data-comment-close')){s.panel.close();return}
  if(btn.hasAttribute('data-comment-refresh')){void commentSummary(view);void commentLoad(view,s,s.offset);return}
  if(btn.hasAttribute('data-comment-unquote')){commentApplyQuote(s,'');return}
  if(btn.hasAttribute('data-comment-page')){void commentLoad(view,s,Number(btn.dataset.commentPage));return}
