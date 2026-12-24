@@ -1472,3 +1472,7 @@ body:has(.comment-panel[open]){overflow:hidden}
 .comment-selection-popup:hover{background:var(--accent)}
 .comment-nickname-form{display:grid;gap:7px;margin:12px 0 16px}
 @media(max-width:480px){.comment-dialog-body{padding:12px}.comment-dialog-header{padding:10px 12px}.comment-bubble{font-size:12px;padding:4px 6px}.comment-form-bottom small{width:100%}.comment-item-head time{font-size:10px}}
+
+/* 댓글 표시 토글: 본문 레이아웃은 유지하고 댓글 UI만 숨깁니다. */
+[data-comments-hidden] .comment-bubble,[data-comments-hidden] .comment-intro-bar,[data-comments-hidden] .comment-archive{display:none!important}
+[data-comment-toggle][aria-pressed=true]{color:var(--brand);border-color:var(--brand)}

@@ -60,7 +60,14 @@ async function commentRpc(action,doc=null,section=null,payload={},createGuest=fa
  if(error)throw new Error(/[가-힣]/.test(error.message||'')?error.message:'댓글 서버 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.');
  return data;
 }
-let commentView=null,quotePopup=null,quoteSelection=null,quoteTimer=null;
+let commentView=null,quotePopup=null,quoteSelection=null,quoteTimer=null,commentVisible=true;
+function commentSetVisible(view,visible){
+ commentVisible=visible;
+ view.root.toggleAttribute('data-comments-hidden',!visible);
+ const toggle=view.root.querySelector('[data-comment-toggle]');
+ if(toggle){toggle.setAttribute('aria-pressed',String(visible));toggle.textContent='댓글 표시: '+(visible?'켜짐':'꺼짐')}
+ if(!visible){commentCloseQuote();clearTimeout(quoteTimer);for(const s of view.sections.values())if(s.panel.open)s.panel.close()}
+}
 function commentAlive(view){return view===commentView&&view?.session===authRevision&&view.root?.isConnected}
 function commentCloseQuote(){quotePopup?.remove();quotePopup=null;quoteSelection=null}
 function commentDate(value){
@@ -84,9 +91,11 @@ function commentAttach(view,section,host,heading){
 }
 function initWikiComments(doc){
  commentCloseQuote();clearTimeout(quoteTimer);commentView=null;
+ $('main').removeAttribute('data-comments-hidden');
  if(!doc||!doc.id)return;
  const view={doc,session:authRevision,root:$('main'),sections:new Map(),nickname:null};
  commentView=view;
+ commentSetVisible(view,commentVisible);
  for(const s of commentSectionList(doc.body,doc.commentSections)){
   if(!s.depth){
    const host=view.root.querySelector('.intro');if(!host||!host.textContent.trim())continue;
@@ -152,7 +161,7 @@ function commentApplyQuote(s,quote){
  box.hidden=!s.quote;box.querySelector('blockquote').textContent=s.quote;
 }
 async function commentOpen(view,s,quote=null){
- if(!commentAlive(view)||!s)return;
+ if(!commentAlive(view)||!s||!commentVisible)return;
  const wasOpen=s.panel.open;
  for(const other of view.sections.values())if(other!==s&&other.panel.open)other.panel.close();
  commentCloseQuote();
@@ -202,7 +211,7 @@ function commentEditMarkup(item,row){
  box.elements.content.value=row.content;item.append(box);box.elements.content.focus();
 }
 function commentSelectionCheck(){
- commentCloseQuote();const view=commentView;if(!commentAlive(view))return;
+ commentCloseQuote();const view=commentView;if(!commentAlive(view)||!commentVisible)return;
  const selection=window.getSelection();if(!selection||selection.isCollapsed||!selection.rangeCount)return;
  const quote=selection.toString().trim();if(!quote||quote.length>500)return;
  const range=selection.getRangeAt(0);
@@ -228,6 +237,7 @@ window.addEventListener('scroll',commentCloseQuote,{passive:true});window.addEve
 document.addEventListener('click',e=>{
  const view=commentView;if(!commentAlive(view))return;
  const btn=e.target.closest?.('button');if(!btn)return;
+ if(btn.hasAttribute('data-comment-toggle')){commentSetVisible(view,!commentVisible);return}
  if(btn.hasAttribute('data-comment-open')){
   const s=view.sections.get(btn.dataset.commentOpen);if(!s)return;
   void commentOpen(view,s);return
