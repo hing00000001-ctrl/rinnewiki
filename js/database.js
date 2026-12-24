@@ -30,6 +30,7 @@ function documentFromRow(row) {
         id: row.id,
         deletedAt: row.deleted_at || null,
         revision: row.revision,
+        commentSections: Array.isArray(row.comment_sections)?row.comment_sections:[],
         bodyImageUrls: Object.create(null),
         title: String(row.title ?? ''),
         category: String(row.category ?? ''),
@@ -47,7 +48,7 @@ function documentFromRow(row) {
 
 async function readDocuments() {
     const { data, error } = await connectDatabase().from('documents')
-        .select('id,title,category,body,profile,tags,image_path,image_files,created_at,updated_at,is_public,revision,deleted_at')
+        .select('id,title,category,body,profile,tags,image_path,image_files,created_at,updated_at,is_public,revision,deleted_at,comment_sections')
         .is('deleted_at',null)
         .order('updated_at', { ascending: false });
     if (error) throw error;
@@ -169,7 +170,7 @@ async function saveWikiDocument(input, baseline, draftSources, profileDraft, cac
     if (profileDraft.touched) imagePath = profileDraft.src ? await uploadWikiDraft(profileDraft.src,cache,sessionRevision) : null;
     assertEditSession(sessionRevision);
     const values = {title:input.title,category:input.category,body:input.body,profile:input.profile,tags:input.tags,
-        is_public:input.isPublic,image_path:imagePath,image_files:mapping};
+        is_public:input.isPublic,image_path:imagePath,image_files:mapping,comment_sections:savedCommentSections(input.body,baseline)};
     const table = connectDatabase().from('documents');
     // 조건부 UPDATE: 업로드 도중 다른 사람이 저장해도 기존 수정본을 덮어쓰지 않습니다.
     const result = baseline

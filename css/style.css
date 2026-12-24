@@ -1427,3 +1427,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(max-width:480px){
   .profile-row-actions{flex-wrap:wrap;justify-content:flex-end;max-width:92px}
 }
+
+/* 문단 댓글 및 드래그 인용 */
+.comment-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:3px 0 9px}
+.comment-status,.comment-message{font-size:12px;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}
+.comment-bubble{display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--muted);font:inherit;font-size:13px;font-weight:400;line-height:1.1;padding:5px 8px;cursor:pointer;margin-left:auto;vertical-align:middle}
+.comment-bubble:hover,.comment-bubble[aria-expanded=true]{color:var(--brand);border-color:var(--brand)}
+.comment-icon{width:14px;height:11px;position:relative;border:1.4px solid currentColor;border-radius:4px;display:inline-block}
+.comment-icon:after{content:"";position:absolute;left:2px;bottom:-4px;width:4px;height:4px;border-left:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:skewY(-36deg);background:var(--paper)}
+.section-title .section-edit+.comment-bubble{margin-left:6px}
+.comment-intro-bar{display:flex;justify-content:flex-end}
+.comment-panel[hidden],.comment-bubble[hidden],.comment-archive[hidden],.comment-quote-draft[hidden]{display:none!important}
+.comment-panel{margin:12px 0 20px;padding:14px;border:1px solid var(--line);border-radius:5px;background:var(--soft);font-size:14px;line-height:1.6;color:var(--text)}
+.comment-panel-head,.comment-item-head,.comment-form-bottom,.comment-actions,.comment-page,.comment-archive-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.comment-panel-head{justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.comment-item{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.comment-item-head time{margin-left:auto;font-size:11px;color:var(--muted)}
+.comment-admin{display:inline-block;color:var(--brand);border:1px solid var(--brand);border-radius:3px;padding:0 5px;font-size:11px;font-weight:700;white-space:nowrap}
+.comment-content,.comment-quoted,.comment-quote-draft blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-content{margin-top:7px}
+.comment-quoted,.comment-quote-draft blockquote{margin:8px 0;padding:6px 10px;border-left:3px solid var(--brand);background:var(--paper);color:var(--muted);font-size:13px}
+.comment-actions{justify-content:flex-end;margin-top:5px}
+.comment-actions>button:not(.btn){border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:3px 5px}
+.comment-actions>button:hover{color:var(--brand)}
+.comment-label{display:block;font-weight:700;margin-top:8px}
+.comment-label .field,.comment-edit-form .field{display:block;width:100%;box-sizing:border-box;margin:4px 0 0}
+.comment-form{margin-top:12px}
+.comment-form-bottom{justify-content:space-between;margin-top:8px}
+.comment-identity{margin:4px 0}
+.comment-quote-draft{display:flex;align-items:center;gap:8px}
+.comment-quote-draft blockquote{flex:1;min-width:0}
+.comment-edit-form{margin-top:7px}
+.comment-page{justify-content:center;margin:8px 0}
+.comment-archive{margin:24px 0;border-top:1px solid var(--line);padding-top:10px}
+.comment-archive-heading{justify-content:space-between;padding:6px 0}
+.comment-selection-popup{position:fixed;z-index:1000;padding:8px 12px;border-radius:5px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--paper);color:var(--brand);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.comment-selection-popup:hover{background:var(--accent)}
+.comment-nickname-form{display:grid;gap:7px;margin:12px 0 16px}
+@media(max-width:480px){.comment-panel{padding:10px}.comment-bubble{font-size:12px;padding:4px 6px}.comment-form-bottom small{width:100%}.comment-item-head time{font-size:10px}}

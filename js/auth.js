@@ -101,7 +101,7 @@ function accountMarkup() {
     if (authState.user) {
         const label = authState.admin ? '관리자 인증 완료' : '관리자 권한 없음';
         return head('내 계정', '계정') + '<div class="login-form"><p class="banner">' + esc(label) + '</p>'
-            + '<p>이메일: ' + esc(authState.user.email || '') + '</p>'
+            + '<p>이메일: ' + esc(authState.user.email || '') + '</p>' + commentAccountMarkup()
             + (authState.error ? '<p role="alert" class="muted">' + esc(authState.error) + '</p>' : '')
             + '<button class="btn primary" type="button" id="logoutBtn">로그아웃</button>'
             + '<p id="authMessage" role="status" aria-live="polite"></p><p><a href="#home">대문으로 돌아가기</a></p></div>';

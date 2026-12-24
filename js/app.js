@@ -28,6 +28,8 @@ if(page!=='login' && databaseStatus==='error') html=head('연결 오류')+'<p cl
 const accountLink=$('accountLink');
 if(accountLink){let label=authState.user?'내 계정':'로그인';accountLink.title=label;accountLink.setAttribute('aria-label',label);}
 $('main').innerHTML=html;
+initWikiComments(page==='article'&&databaseStatus==='ready'?d:null);
+if(page==='login'&&authState.user)void initCommentAccount();
 const newLink=document.querySelector('[data-rail="new"]');if(newLink)newLink.hidden=!authState.admin||databaseStatus!=='ready';
 if(newLink&&!$('trashRail')){const link=document.createElement('a');link.id='trashRail';link.href='#trash';link.className='secondary';link.dataset.rail='trash';link.textContent='▣　휴지통';newLink.after(link);}
 if($('trashRail'))$('trashRail').hidden=!authState.admin||databaseStatus!=='ready';
