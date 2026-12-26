@@ -6,14 +6,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&amp;display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261225-comment-toggle-2">
+<link rel="stylesheet" href="css/style.css?v=20261226-notifications-1">
 </head>
 <body>
 <header class="top"><div class="top-inner">
 <a class="brand" href="#home"><span class="mark">R</span>린네위키</a>
 <nav class="nav"><a href="#recent">최근 변경</a><a href="#categories">분류</a><a href="#random">랜덤 문서</a></nav>
 <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="문서 검색" autocomplete="off" aria-label="문서 검색"><button class="search-icon-button" type="submit" title="검색" aria-label="검색"><img src="assets/icons/SearchIcon.webp" alt="" width="26" height="26"></button><div class="suggestions" id="suggestions" hidden></div></form>
-<div class="top-actions"><button id="themeBtn" title="테마 변경" aria-label="테마 변경">◐ <span id="themeLabel">다크</span></button><a id="accountLink" class="login-icon" href="#login" title="로그인" aria-label="로그인"><img src="assets/icons/LoginIcon.png" alt="" width="30" height="30"></a></div>
+<div class="top-actions"><button id="themeBtn" title="테마 변경" aria-label="테마 변경">◐ <span id="themeLabel">다크</span></button><button id="notificationBell" type="button" aria-label="알림" title="알림" aria-expanded="false" aria-controls="notificationPanel"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="notificationDot" hidden aria-hidden="true"></span></button><section id="notificationPanel" class="notification-panel" aria-label="알림 목록" hidden><div class="notification-head"><strong>알림</strong><button type="button" id="notificationRefresh">새로고침</button></div><div id="notificationList" class="notification-list"></div><p id="notificationStatus" class="notification-status" role="status">최근 활동 최대 50개</p></section><a id="accountLink" class="login-icon" href="#login" title="로그인" aria-label="로그인"><img src="assets/icons/LoginIcon.png" alt="" width="30" height="30"></a></div>
 </div></header>
 <div class="shell">
 <aside class="rail" id="rail"><div class="rail-title">탐색</div><a href="#home" data-rail="home">⌂　대문</a><a href="#recent" data-rail="recent">◷　최근 변경</a><a href="#categories" data-rail="categories">▤　분류</a><a href="#random">⤨　랜덤 문서</a><div class="rail-rule"></div><div class="rail-title">문서</div><div id="railDocuments"></div><a href="#new" data-rail="new" class="secondary" hidden>＋　새 문서</a><div class="rail-rule"></div><a href="#guide" data-rail="guide" class="secondary">도움말</a></aside>
@@ -29,7 +29,8 @@
 <script src="js/editor.js"></script>
 <script src="js/database.js?v=20261224-comments-1"></script>
 <script src="js/auth.js?v=20261224-comments-1"></script>
-<script src="js/comments.js?v=20261225-comment-toggle-2"></script>
-<script src="js/app.js?v=20261225-comment-toggle-2"></script>
+<script src="js/comments.js?v=20261226-notifications-1"></script>
+<script src="js/notifications.js?v=20261226-notifications-1"></script>
+<script src="js/app.js?v=20261226-notifications-1"></script>
 </body>
 </html>

@@ -188,7 +188,7 @@ async function commentPost(form){
   await commentRpc('post',view.doc.id,s.id,{nickname,content,quote:s.quote,title:s.title},true);
   if(!commentAlive(view))return;
   if(!authState.user)commentLocal('rinnewiki-comment-last-name',nickname);
-  form.elements.content.value='';commentApplyQuote(s,'');message.textContent='댓글이 등록됐습니다.';
+  form.elements.content.value='';commentApplyQuote(s,'');message.textContent='댓글이 등록됐습니다.';void notificationRefresh();
   await commentSummary(view);if(commentAlive(view))await commentLoad(view,s);
  }catch(e){if(commentAlive(view))message.textContent=e.message}
  finally{s.busy=false;button.disabled=false}
@@ -199,7 +199,7 @@ async function commentMutate(view,s,item,action,content){
  try{
   await commentRpc(action,view.doc.id,s.id,{id:item.dataset.commentId,content});
   if(!commentAlive(view))return;
-  message.textContent=action==='delete'?'댓글이 삭제됐습니다.':'댓글이 수정됐습니다.';
+  message.textContent=action==='delete'?'댓글이 삭제됐습니다.':'댓글이 수정됐습니다.';if(action==='edit')void notificationRefresh();
   await commentSummary(view);if(commentAlive(view)&&s.panel.isConnected)await commentLoad(view,s,s.offset);
  }catch(e){if(commentAlive(view))message.textContent=e.message}
  finally{s.busy=false}

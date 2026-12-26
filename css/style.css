@@ -1476,3 +1476,23 @@ body:has(.comment-panel[open]){overflow:hidden}
 /* 댓글 표시 토글: 본문 레이아웃은 유지하고 댓글 UI만 숨깁니다. */
 [data-comments-hidden] .comment-bubble,[data-comments-hidden] .comment-intro-bar,[data-comments-hidden] .comment-archive{display:none!important}
 [data-comment-toggle][aria-pressed=true]{color:var(--brand);border-color:var(--brand)}
+
+/* 알림 센터 */
+.top-actions{position:relative}
+#notificationBell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:4px;cursor:pointer;flex:none}
+#notificationDot{position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:1px solid var(--paper)}
+#notificationDot[hidden],.notification-panel[hidden]{display:none!important}
+.notification-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(338px,calc(100vw - 24px));box-sizing:border-box;max-height:min(460px,65dvh);display:flex;flex-direction:column;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:7px;box-shadow:0 8px 30px #0003;white-space:normal;z-index:50;overflow:hidden}
+.notification-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
+.notification-panel #notificationRefresh{color:var(--muted);font-size:12px;padding:4px 7px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.notification-panel #notificationRefresh:hover{background:var(--soft)}
+.notification-list{overflow:auto;min-height:0;overscroll-behavior:contain}
+.notification-item{display:grid;gap:3px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;overflow-wrap:anywhere}
+.notification-item:hover{background:var(--soft);text-decoration:none}
+.notification-item-kind{color:var(--brand);font-size:12px}
+.notification-item strong{font-size:14px}
+.notification-item time,.notification-status,.notification-empty{color:var(--muted);font-size:12px}
+.notification-status{margin:0;padding:9px 14px;background:var(--soft);flex:none}
+.notification-empty{margin:0;padding:22px 14px;text-align:center}
+.notification-new{color:#dc4545;font-size:11px;margin-left:4px}
+@media(max-width:480px){.top-actions{gap:4px}#notificationBell{width:30px;height:30px}.notification-panel{width:min(320px,calc(100vw - 24px))}}
